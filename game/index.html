@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordtower — stack words into a tower</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Trebuchet MS", Verdana, sans-serif; background: linear-gradient(180deg, #87ceeb 0%, #dff3ff 55%, #ffe9b8 100%); color: #20303c; min-height: 100vh; }
+.stage { max-width: 1280px; height: 480px; margin: 0 auto; display: flex; flex-direction: column; padding: 10px 18px; }
+header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+h1 { font-size: 34px; letter-spacing: 2px; color: #b3541e; text-shadow: 1px 2px 0 #fff3d6; }
+.tagline { font-size: 14px; font-weight: bold; color: #34586e; }
+.stats { margin-left: auto; display: flex; gap: 14px; font-size: 15px; font-weight: bold; background: #ffffffcc; border: 2px solid #b3541e; border-radius: 10px; padding: 5px 12px; }
+main { flex: 1; display: flex; gap: 18px; min-height: 0; margin-top: 8px; }
+.towerWrap { flex: 1.2; display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; background: #ffffff88; border: 3px solid #7a4a21; border-radius: 14px; padding: 10px; overflow: hidden; }
+.scaffold { font-size: 12px; color: #7a4a21; font-weight: bold; margin-top: 6px; }
+.block { background: linear-gradient(180deg, #ffb347, #f08c1e); border: 2px solid #7a4a21; border-radius: 6px; color: #fff; font-weight: bold; font-size: 19px; letter-spacing: 3px; padding: 4px 18px; margin-top: 4px; text-align: center; min-width: 170px; box-shadow: 0 2px 0 #7a4a21; }
+.block.toppled { background: linear-gradient(180deg, #c96a5a, #a03d2d); }
+.panel { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.rules { font-size: 13.5px; line-height: 1.45; background: #ffffffcc; border-radius: 10px; padding: 8px 12px; border: 2px solid #34586e; }
+.req { display: flex; gap: 10px; align-items: center; font-weight: bold; }
+.reqBig { font-size: 40px; letter-spacing: 4px; background: #20303c; color: #ffd75e; border-radius: 10px; padding: 2px 16px; }
+.reqSmall { font-size: 22px; background: #8a97a5; color: #fff; border-radius: 8px; padding: 2px 10px; }
+.feedback { min-height: 38px; font-size: 15px; font-weight: bold; border-radius: 8px; padding: 8px 12px; background: #eef6fb; }
+.feedback.good { background: #d9f5d0; color: #1d6b1d; }
+.feedback.bad { background: #ffd9d0; color: #8f1d1d; }
+.feedback.warn { background: #fff0b8; color: #7a5200; }
+.feedback.info { color: #34586e; }
+.controls { display: flex; gap: 8px; }
+#wordInput { flex: 1; font-size: 22px; letter-spacing: 3px; text-transform: uppercase; padding: 8px 12px; border: 3px solid #b3541e; border-radius: 10px; }
+button { font-size: 16px; font-weight: bold; border: none; border-radius: 10px; padding: 9px 16px; cursor: pointer; background: #2e9e4f; color: #fff; }
+button.secondary { background: #34586e; }
+#endPanel { background: #20303c; color: #fff; border-radius: 12px; padding: 12px 16px; text-align: center; }
+#endPanel h2 { color: #ffd75e; font-size: 24px; margin-bottom: 6px; }
+#endStats { margin-bottom: 10px; font-size: 15px; }
+@media (max-width: 700px) { .stage { height: auto; } main { flex-direction: column; } h1 { font-size: 26px; } }
+</style>
+</head>
+<body>
+<div class="stage">
+<header>
+<h1>WORDTOWER</h1>
+<div class="tagline">Stack words into a tower — 1,440-word dictionary, seeded rounds, goal: 15 blocks</div>
+<div class="stats">
+<span>Height <span id="statHeight">1</span>/15</span>
+<span>Score <span id="statScore">0</span></span>
+<span>Cracks <span id="statCracks">0 / 3</span></span>
+<span>Best <span id="statBest">BRIDGE</span></span>
+</div>
+</header>
+<main>
+<section class="towerWrap" aria-label="Word tower">
+<div class="scaffold">— scaffold · base word sits here —</div>
+<div id="tower"></div>
+</section>
+<section class="panel">
+<div class="rules">
+<b>How to play:</b> Type a word that starts with the last <b>two</b> letters of the top word for a perfect joint.<br>
+Starting with only the last <b>one</b> letter is a weak joint: fewer points and +1 crack.<br>
+Three cracks and the tower topples. Stack 15 blocks and the crane leaves!
+</div>
+<div class="req"><span>Next word starts with</span><span class="reqBig" id="reqTwo">GE</span><span>perfect, or</span><span class="reqSmall" id="reqOne">E</span><span>weak</span></div>
+<div class="feedback info" id="feedback">Stack a word starting with GE for a perfect joint.</div>
+<div class="controls">
+<input id="wordInput" type="text" autocomplete="off" spellcheck="false" placeholder="TYPE A WORD" aria-label="Your word">
+<button id="stackBtn" type="button">Stack it!</button>
+<button id="restartBtn" type="button" class="secondary">Restart</button>
+</div>
+<div id="endPanel" hidden>
+<h2 id="endTitle">The tower toppled!</h2>
+<div id="endStats"></div>
+<button id="playAgainBtn" type="button">Play Again</button>
+</div>
+</section>
+</main>
+</div>
+<script src="src/words.js"></script>
+<script src="src/game.js"></script>
+<script src="src/render.js"></script>
+<script src="src/input.js"></script>
+<script src="src/shots.js"></script>
+</body>
+</html>
